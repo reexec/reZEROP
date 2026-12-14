@@ -1,6 +1,6 @@
 # 디스크 이미지 확인 가이드 (Disc Image Check Guide)
 
-이 문서는 사용자가 직접 정품 UMD로부터 덤프한 디스크 이미지(ISO)가 이 프로젝트의 기준 덤프와 1바이트 오차 없이 일치하는지 확인하는 절차를 설명합니다. 기준값은 프로젝트 생성 시 `psp_disc.py inspect --hash`로 측정한 값이며, redump 대조 결과는 `docs/analysis/disc-image.md`에 기록합니다(대응 항목이 있으면 redump 번호와 기준 해시를 함께 적습니다).
+이 문서는 사용자가 직접 정품 UMD로부터 덤프한 디스크 이미지(ISO)가 이 프로젝트의 기준 덤프와 1바이트 오차 없이 일치하는지 확인하는 절차를 설명합니다. 기준값은 프로젝트 생성 시 `psp_disc.py inspect --hash`로 측정한 값이며, 이 값은 [redump.org #4015](http://redump.org/disc/4015/)와 일치합니다(대조 기록: [docs/analysis/disc-image.md](../analysis/disc-image.md)).
 
 ---
 
@@ -46,7 +46,7 @@ md5sum "<덤프>.iso"
 
 # Disc Image Check Guide (English)
 
-Procedure to verify a dumped UMD ISO against this project's reference dump. The reference values were measured with `psp_disc.py inspect --hash` when the project was created; the redump comparison is recorded in `docs/analysis/disc-image.md` (with the redump entry number and reference hashes when one exists).
+Procedure to verify a dumped UMD ISO against this project's reference dump. The reference values were measured with `psp_disc.py inspect --hash` when the project was created; they match [redump.org #4015](http://redump.org/disc/4015/) (comparison: [docs/analysis/disc-image.md](../analysis/disc-image.md)).
 
 ## Reference Values
 

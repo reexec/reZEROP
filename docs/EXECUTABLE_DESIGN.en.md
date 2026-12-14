@@ -21,7 +21,9 @@ This document accumulates confirmed structural facts about the original executab
 * `lift_audit.py`: `0` data-misread bodies, `2` mismatches (one is `jal 0x01888204` outside the image, **unresolved**), `102` tail-call SCCs.
 * Win64 Debug/Release with the generated code build, and CTest passes 39/39.
 
-## 3. Firmware Interfaces and Assets (**unresolved**)
+## 3. Firmware Interfaces and Assets (**confirmed** / **inferred**)
 
-* Filled in by bootstrap phase C from `tools/import_coverage.py` (libraries and NIDs, implemented/missing in repsp) and the first boot measurement.
-* The asset layout (`USRDIR`) is summarized from `docs/analysis/disc-image.md`.
+* **Confirmed**: 205 distinct NIDs imported across 26 libraries; against repsp v0.0.38 (`a218257`), 103 (50.2%) are implemented and 102 (49.8%) missing. The first boot stops after 8 HLE calls from `module_start` (`0x088606B8`) on the unimplemented `sceImpose` `0x24FD7BCF` (**inferred** `sceImposeGetLanguageMode`), before any file I/O or first frame (see [docs/analysis/boot.md](analysis/boot.md)).
+* **Confirmed**: the disc carries three user-mode PRX modules (`LIBFONT.PRX`, `LIBPSMFPLAYER.PRX`, `PSMF.PRX`); imports include 12 `scePsmfPlayer`, 36 ad-hoc (`sceNet*`) and `sceWlanDrv`.
+* **Confirmed**: assets are `USRDIR/AUDIO` (241 `.AT3`), `BGA` (`.PMF`, about 1.45 GB), `TITLE`, `WALLPAPER`, `WAVE` (`.VAG`) and Korean `.PGF` fonts (see [docs/analysis/disc-image.md](analysis/disc-image.md)).
+* **Unresolved**: runtime thread layout, the ISO file read path and `sce_lbn` use, and asset formats (analyzed once boot progresses).

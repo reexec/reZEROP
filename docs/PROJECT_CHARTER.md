@@ -14,14 +14,14 @@ Game logic is carried by code mechanically lifted from the original Allegrex cod
 
 ## 현재 1차 목표
 
-* 1차 타깃은 한국판 `ULKS-46146`(디스크 버전 1.04)이다. 원본 디스크의 신원과 구성은 `docs/analysis/disc-image.md`에 기록한다. 다른 지역판·버전은 식별만 한다(발견되면).
+* 1차 타깃은 한국판 `ULKS-46146`(디스크 버전 1.04, [redump.org #4015](http://redump.org/disc/4015/))이다. 원본 디스크의 신원과 구성은 [docs/analysis/disc-image.md](analysis/disc-image.md)에 기록한다. 다른 지역판·버전은 식별만 한다(발견되면).
 * 1차 호스트는 Win64(MSVC x64)다. 이어서 Linux x64, 그 뒤 Win32, Linux x86, Web, Android로 넓힌다.
 * 표시·입력·오디오 백엔드는 SDL3 + OpenGL이다(repsp).
 * lifter는 psprecomp의 `allegrexrecomp`이며, 이 저장소가 고정하고 실행한다. psprecomp ABI를 repsp의 lifter 중립 계약에 잇는 어댑터도 이 저장소에 있다(repsp는 psprecomp에 의존하지 않는다).
 
 ## Current First Target
 
-* The first target is the Korea build `ULKS-46146` (disc version 1.04). The original disc's identity and layout are recorded in `docs/analysis/disc-image.md`. Other regions and versions are recognized only (when found).
+* The first target is the Korea build `ULKS-46146` (disc version 1.04, [redump.org #4015](http://redump.org/disc/4015/)). The original disc's identity and layout are recorded in [docs/analysis/disc-image.md](analysis/disc-image.md). Other regions and versions are recognized only (when found).
 * The first host is Win64 (MSVC x64), then Linux x64, then Win32, Linux x86, the web and Android.
 * The display, input and audio backends are SDL3 + OpenGL (repsp).
 * The lifter is psprecomp's `allegrexrecomp`, pinned and run by this repository, which also holds the adapter connecting the psprecomp ABI to repsp's lifter-neutral contract (repsp does not depend on psprecomp).

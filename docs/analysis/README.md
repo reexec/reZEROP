@@ -4,9 +4,9 @@
 
 | 문서 | 내용 |
 |---|---|
-| (부트스트랩에서 작성) `disc-image.md` | ULKS-46146 원본 UMD의 신원과 파일 구성 |
+| [disc-image.md](disc-image.md) | ULKS-46146 원본 UMD의 신원(redump #4015와 일치), `PARAM.SFO`, 파일 구성 |
 | [executable.md](executable.md) | 원본 실행 파일(`BOOT.BIN`, PRX `PZero`) 구조, 세그먼트, lift 커버리지(90.5%), import 라이브러리 및 `lift_audit.py` 결과 |
-| (부트스트랩에서 작성) `boot.md` | 첫 부팅 측정 및 `tools/import_coverage.py` 정적 import 커버리지 |
+| [boot.md](boot.md) | 첫 부팅 측정(`sceImpose` `0x24FD7BCF`에서 정지) 및 `tools/import_coverage.py` 정적 import 커버리지(103/205) |
 
 ---
 
@@ -16,6 +16,6 @@ Findings from the original disc and executable, by topic, marked **confirmed**, 
 
 | Document | Contents |
 |---|---|
-| (written in the bootstrap) `disc-image.md` | Identity and file layout of the original ULKS-46146 UMD |
+| [disc-image.md](disc-image.md) | Identity (matches redump #4015), `PARAM.SFO` and file layout of the original ULKS-46146 UMD |
 | [executable.md](executable.md) | Structure of `BOOT.BIN` (PRX `PZero`), segments, lift coverage (90.5%), imported libraries, and the `lift_audit.py` summary |
-| (written in the bootstrap) `boot.md` | First boot measurement and `tools/import_coverage.py` static import coverage |
+| [boot.md](boot.md) | First boot measurement (stops at `sceImpose` `0x24FD7BCF`) and `tools/import_coverage.py` static import coverage (103/205) |

@@ -1,6 +1,6 @@
 # reZEROP
 
-Pump It Up Zero Portable(한국판, `ULKS-46146`, 디스크 버전 1.04)를 에뮬레이터 없이 Win64 및 Linux x64에서 네이티브로 실행하는 정적 재컴파일(static recompilation) 및 디컴파일 오픈소스 프로젝트입니다. 저장소 구조, 규칙, ABI 어댑터 및 앱 골격은 [reexec/reDMP2](https://github.com/reexec/reDMP2)(v0.0.12, `fea8cfe`)에서 이식했습니다.
+Pump It Up Zero Portable(한국판, `ULKS-46146`, 디스크 버전 1.04, [redump.org #4015](http://redump.org/disc/4015/))를 에뮬레이터 없이 Win64 및 Linux x64에서 네이티브로 실행하는 정적 재컴파일(static recompilation) 및 디컴파일 오픈소스 프로젝트입니다. 저장소 구조, 규칙, ABI 어댑터 및 앱 골격은 [reexec/reDMP2](https://github.com/reexec/reDMP2)(v0.0.12, `fea8cfe`)에서 이식했습니다.
 
 ---
 
@@ -143,7 +143,7 @@ lift 입력 실행 파일은 ISO에서 읽어 `build/lift-input/`에 둔 뒤 `al
 
 # reZEROP (English)
 
-An open-source static recompilation and decompilation project to run Pump It Up Zero Portable (Korea build, `ULKS-46146`, disc version 1.04) natively on Win64 and Linux x64 without an emulator. The repository layout, rules, ABI adapter, and application skeleton are ported from [reexec/reDMP2](https://github.com/reexec/reDMP2) (v0.0.12, `fea8cfe`).
+An open-source static recompilation and decompilation project to run Pump It Up Zero Portable (Korea build, `ULKS-46146`, disc version 1.04, [redump.org #4015](http://redump.org/disc/4015/)) natively on Win64 and Linux x64 without an emulator. The repository layout, rules, ABI adapter, and application skeleton are ported from [reexec/reDMP2](https://github.com/reexec/reDMP2) (v0.0.12, `fea8cfe`).
 
 ## Overview
 

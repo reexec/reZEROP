@@ -66,7 +66,37 @@
 
 ## 3. 단계 C: 첫 부팅 측정과 문서
 
-(이어서 기록)
+### C1. 첫 부팅
+* `rezerop.exe roms --headless --max-vblanks 600`(Release, `REPSP_HLE_TRACE=1`, `--save-dir`·`--crash-dir`는 저장소 밖):
+  * ISO가 `disc0:`/`umd0:`에 마운트되고 게스트가 `module_start`(`0x088606B8`)로 진입했다.
+  * HLE 8회(SDK·컴파일러 버전, 스레드 생성·시작, 5.5 MiB 파티션 할당, 인터럽트 중지·재개) 뒤 미구현 `sceImpose` `0x24FD7BCF`에서 멈췄다(분류 (a), 종료 코드 0).
+  * 표시 프레임 0, vblank 0.
+* 창 모드 `rezerop.exe roms`(최대 1분): 같은 지점에서 멈췄다. 렌더러 OpenGL, 그리기 0, 첫 화면 없음.
+* 크래시 보고서는 생기지 않았다(정상 종료 실행 폴더는 자동 정리됨). 로그는 커밋하지 않았다.
+* 정지가 첫 파일 입출력 전이라, ISO 파일 읽기와 `sce_lbn` 사용은 아직 확인하지 못했다(**미확정**).
+
+### C1a. 정적 import 커버리지
+* `python tools/import_coverage.py roms`(ISO에서 `BOOT.BIN`을 읽음): 26개 라이브러리 205개 NID 중 **103개 구현(50.2%), 102개 미구현(49.8%)**(repsp v0.0.38 기준).
+* 미구현이 큰 묶음:
+  * 무선·애드혹(`sceNet*` 36, `sceWlanDrv` 1)
+  * `ThreadManForUser` 14, `scePsmfPlayer` 12, `IoFileMgrForUser` 9(디렉터리 함수 등)
+  * `sceUtility` 6, `sceAtrac3plus` 4, `sceUmdUser` 4, `UtilsForUser` 4
+
+### C2. redump 대조
+* 덤프의 섹터 수·크기·CRC-32·MD5·SHA-1이 [redump.org #4015](http://redump.org/disc/4015/)("Pump It Up: Zero Portable", ULKS 46146, 1.04)와 모두 일치한다(2026-12-14 조회).
+* README, `docs/PROJECT_CHARTER.md`, `docs/guides/disc-image-check.md`에 redump 링크를 더했다. 템플릿 생성 때는 번호를 몰라 비워 두었던 자리다.
+
+### C3. 문서
+* `docs/analysis/disc-image.md`(신원, redump 대조, `PARAM.SFO`, 파일 구성)와 `docs/analysis/boot.md`(첫 부팅, import 커버리지, 후속 제안)를 새로 썼다.
+* `docs/analysis/README.md` 색인과 `docs/EXECUTABLE_DESIGN.*` §3을 갱신했다.
+* 설계 §6의 검증 7: `git grep -i -E "dmp2|djmax"` 결과는 출처 표기(AGENTS, CODING_STYLE, CREDITS, THIRD_PARTY_NOTICES, ARCHITECTURE, `src/recomp_abi/README.md`), reDMP2와의 비교(`docs/analysis/executable.md`, 설계), 패치 작성자 헤더(`patches/psprecomp/*.patch`)뿐이다.
+
+### 남은 문제와 후속 issue 제안
+1. repsp: `sceImpose` `0x24FD7BCF`(`sceImposeGetLanguageMode`로 **추정**). 첫 차단 지점이다. 이어서 부팅 경로에서 드러나는 커널 계열과 UMD 콜백을 측정하며 넓힌다.
+2. repsp: `scePsmfPlayer` HLE 모듈(디스크의 `LIBPSMFPLAYER.PRX` 대체).
+3. repsp: 무선·애드혹의 최소 HLE("사용 불가"를 돌려줌).
+4. 이 저장소: `lift_audit.py` 불일치 `jal 0x01888204`, `.text` 커버리지 90.5%의 나머지, 모듈 정보 `$gp` = 0, 실제 ISO 파일 읽기와 `sce_lbn` 사용을 부팅이 진행된 뒤 다시 측정한다.
+5. `sceLibFont`가 import에 없는데 디스크에 `LIBFONT.PRX`가 있는 이유(**미확정**).
 
 ---
 
@@ -101,4 +131,27 @@
 
 ## 3. Phase C: first boot measurement and documents
 
-(continued below)
+* **First boot**:
+  * `rezerop.exe roms --headless --max-vblanks 600` (Release, `REPSP_HLE_TRACE=1`, saves and crashes outside the repository): the ISO mounted as `disc0:`/`umd0:` and the guest entered `module_start` (`0x088606B8`). After 8 HLE calls it stopped at the unimplemented `sceImpose` `0x24FD7BCF` (class (a), exit code 0), with 0 frames and 0 vblanks.
+  * Windowed: the same stop, OpenGL renderer, 0 draws, no first frame.
+  * No crash report was written. Logs are not committed.
+  * The stop precedes any file I/O, so the title's ISO reads and any `sce_lbn` use are still **unresolved**.
+* **Static import coverage** (`tools/import_coverage.py roms`, reading `BOOT.BIN` from the ISO): of 205 NIDs across 26 libraries, **103 implemented (50.2%) and 102 missing (49.8%)** against repsp v0.0.38. The largest missing groups:
+  * wireless/ad-hoc (`sceNet*` 36, `sceWlanDrv` 1);
+  * `ThreadManForUser` 14, `scePsmfPlayer` 12, `IoFileMgrForUser` 9;
+  * `sceUtility` 6, `sceAtrac3plus` 4, `sceUmdUser` 4, `UtilsForUser` 4.
+* **redump**: sectors, size, CRC-32, MD5 and SHA-1 all match [redump.org #4015](http://redump.org/disc/4015/) (read 2026-12-14). The redump link, left empty when the template was rendered, was added to README, `docs/PROJECT_CHARTER.md` and `docs/guides/disc-image-check.md`.
+* **Documents**:
+  * New: `docs/analysis/disc-image.md` and `docs/analysis/boot.md`.
+  * Updated: the analysis index and `docs/EXECUTABLE_DESIGN.*` §3.
+  * Design §6 item 7: `git grep -i -E "dmp2|djmax"` finds only attributions, comparisons with reDMP2, and the patch author headers.
+* **Open problems and proposed follow-up issues**:
+  1. repsp: `sceImpose` `0x24FD7BCF` (**inferred** `sceImposeGetLanguageMode`), the first blocker. Then the kernel-side functions and UMD callbacks the boot path reveals, widening by measurement.
+  2. repsp: an `scePsmfPlayer` HLE module (replacing the disc's `LIBPSMFPLAYER.PRX`).
+  3. repsp: a minimal wireless/ad-hoc HLE reporting "unavailable".
+  4. This repository: re-measure, once boot progresses:
+     * the `jal 0x01888204` mismatch;
+     * the remaining 9.5% of `.text`;
+     * the module info's `$gp` of 0;
+     * real ISO reads and `sce_lbn` use.
+  5. Why the disc carries `LIBFONT.PRX` although `sceLibFont` is not imported (**unresolved**).

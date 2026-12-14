@@ -21,7 +21,9 @@
 * `lift_audit.py`: 데이터 오독 본문 `0`, 불일치 `2`건(하나는 이미지 밖 `jal 0x01888204`, **미확정**), 꼬리 호출 SCC `102`개.
 * 생성 코드를 포함한 Win64 Debug/Release 빌드와 CTest 39/39 통과.
 
-## 3. 펌웨어 인터페이스 및 자산 구조 (**미확정**)
+## 3. 펌웨어 인터페이스 및 자산 구조 (**확인됨** / **추정**)
 
-* 부트스트랩 단계 C에서 `tools/import_coverage.py` 결과(라이브러리·NID 수, repsp 구현/미구현)와 첫 부팅 측정으로 채운다.
-* 자산 구성(`USRDIR`)은 `docs/analysis/disc-image.md`를 근거로 정리한다.
+* **확인됨**: 26개 라이브러리에서 205개 고유 NID를 임포트한다. repsp v0.0.38(`a218257`) 기준 103개(50.2%) 구현, 102개(49.8%) 미구현이다. 첫 부팅은 `module_start`(`0x088606B8`) 직후 HLE 8회 뒤 미구현 `sceImpose` `0x24FD7BCF`(`sceImposeGetLanguageMode`로 **추정**)에서 멈춘다. 파일 입출력과 첫 화면 전이다(세부: [docs/analysis/boot.md](analysis/boot.md)).
+* **확인됨**: 디스크에 사용자 모드 PRX 3개(`LIBFONT.PRX`, `LIBPSMFPLAYER.PRX`, `PSMF.PRX`)가 있다. `scePsmfPlayer` 12개, 애드혹(`sceNet*` 36개), `sceWlanDrv`를 임포트한다.
+* **확인됨**: 자산은 `USRDIR/AUDIO`(`.AT3` 241개), `BGA`(`.PMF` 약 1.45 GB), `TITLE`, `WALLPAPER`, `WAVE`(`.VAG`)와 한국어 `.PGF` 글꼴로 구성된다(세부: [docs/analysis/disc-image.md](analysis/disc-image.md)).
+* **미확정**: 런타임 스레드 구성, ISO 파일 읽기 경로와 `sce_lbn` 사용, 자산 형식(부팅이 진행된 뒤 분석한다).
