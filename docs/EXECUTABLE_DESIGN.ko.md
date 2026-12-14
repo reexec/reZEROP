@@ -23,7 +23,7 @@
 
 ## 3. 펌웨어 인터페이스 및 자산 구조 (**확인됨** / **추정**)
 
-* **확인됨**: 26개 라이브러리에서 205개 고유 NID를 임포트한다. repsp v0.0.38(`a218257`) 기준 103개(50.2%) 구현, 102개(49.8%) 미구현이다. 첫 부팅은 `module_start`(`0x088606B8`) 직후 HLE 8회 뒤 미구현 `sceImpose` `0x24FD7BCF`(`sceImposeGetLanguageMode`로 **추정**)에서 멈춘다. 파일 입출력과 첫 화면 전이다(세부: [docs/analysis/boot.md](analysis/boot.md)).
+* **확인됨**: 26개 라이브러리에서 205개 고유 NID를 임포트한다. repsp v0.0.40(`1f4b1b7`) 기준 131개(63.9%) 구현, 74개(36.1%) 미구현이다. 부팅은 디스크 모듈 로드, 세이브 확인, 첫 동영상(`BGA/ENSIDE.PMF`, ISO에서 재생)과 세이브 생성 대화상자를 지나 자동 저장 반복에서 멈춘다. 창 모드 OpenGL 렌더러에서는 동영상 직후 VRAM 끝 너머 접근으로 정지하고 호스트가 멈춘다(세부: [docs/analysis/boot.md](analysis/boot.md)).
 * **확인됨**: 디스크에 사용자 모드 PRX 3개(`LIBFONT.PRX`, `LIBPSMFPLAYER.PRX`, `PSMF.PRX`)가 있다. `scePsmfPlayer` 12개, 애드혹(`sceNet*` 36개), `sceWlanDrv`를 임포트한다.
 * **확인됨**: 자산은 `USRDIR/AUDIO`(`.AT3` 241개), `BGA`(`.PMF` 약 1.45 GB), `TITLE`, `WALLPAPER`, `WAVE`(`.VAG`)와 한국어 `.PGF` 글꼴로 구성된다(세부: [docs/analysis/disc-image.md](analysis/disc-image.md)).
-* **미확정**: 런타임 스레드 구성, ISO 파일 읽기 경로와 `sce_lbn` 사용, 자산 형식(부팅이 진행된 뒤 분석한다).
+* **미확정**: 런타임 스레드 구성 전체, `sce_lbn` 사용, 자산 형식(부팅이 진행된 뒤 분석한다). ISO 파일 읽기는 동영상 재생과 모듈 로드에서 **확인됨**.
