@@ -5,7 +5,7 @@
 | 문서 | 내용 |
 |---|---|
 | (부트스트랩에서 작성) `disc-image.md` | ULKS-46146 원본 UMD의 신원과 파일 구성 |
-| (부트스트랩에서 작성) `executable.md` | 원본 실행 파일(`BOOT.BIN`) 구조, 세그먼트, lift 커버리지 및 `lift_audit.py` 결과 |
+| [executable.md](executable.md) | 원본 실행 파일(`BOOT.BIN`, PRX `PZero`) 구조, 세그먼트, lift 커버리지(90.5%), import 라이브러리 및 `lift_audit.py` 결과 |
 | (부트스트랩에서 작성) `boot.md` | 첫 부팅 측정 및 `tools/import_coverage.py` 정적 import 커버리지 |
 
 ---
@@ -17,5 +17,5 @@ Findings from the original disc and executable, by topic, marked **confirmed**, 
 | Document | Contents |
 |---|---|
 | (written in the bootstrap) `disc-image.md` | Identity and file layout of the original ULKS-46146 UMD |
-| (written in the bootstrap) `executable.md` | Structure of `BOOT.BIN`, segments, lift coverage, and the `lift_audit.py` summary |
+| [executable.md](executable.md) | Structure of `BOOT.BIN` (PRX `PZero`), segments, lift coverage (90.5%), imported libraries, and the `lift_audit.py` summary |
 | (written in the bootstrap) `boot.md` | First boot measurement and `tools/import_coverage.py` static import coverage |
