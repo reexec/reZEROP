@@ -29,6 +29,10 @@
 2. 측정 결과를 `boot.md`와 작업 로그에 숫자 그대로 적는다.
 3. `git status`에 게임 데이터·생성 코드가 없는지 확인한다.
 
+## 5. 추가: v0.0.41로 다시 고정
+
+v0.0.40 측정에서 드러난 두 정지 지점(자동 저장 반복, BGM 시작 실패)을 repsp가 고쳤다([reexec/repsp#88](https://github.com/reexec/repsp/issues/88), [reexec/repsp#89](https://github.com/reexec/repsp/issues/89), v0.0.41). 이 issue에서 `third_party/repsp`를 `dec18cb`(v0.0.41)로 다시 옮기고 측정을 갱신한다. 앱 코드 변경은 없다.
+
 ---
 
 # Design: boot-path progress — repsp pin update and re-measurement (issue #3)
@@ -61,3 +65,7 @@
 1. Win64 Debug/Release builds with zero warnings in this repository's code; full CTest with generated code passes.
 2. Measurements go into `boot.md` and the work log as the numbers came out.
 3. `git status` shows no game data and no generated code.
+
+## 5. Addendum: re-pin to v0.0.41
+
+repsp fixed both stops found in the v0.0.40 measurement, the repeating autosave and the BGM start failure ([reexec/repsp#88](https://github.com/reexec/repsp/issues/88), [reexec/repsp#89](https://github.com/reexec/repsp/issues/89), v0.0.41). This issue moves `third_party/repsp` again, to `dec18cb` (v0.0.41), and updates the measurement. The app code is unchanged.

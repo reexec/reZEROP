@@ -48,6 +48,19 @@
 3. repsp: 애드혹 "사용 불가" HLE(반복이 닿을 때).
 4. 이 저장소: `jal 0x01888204`, `.text` 나머지 9.5%, `sce_lbn` 재측정.
 
+## 7. v0.0.41로 다시 고정 (설계 §5)
+
+* repsp #88(대화상자 종류 공유)과 #89(ATRAC3plus GUID, BGM 경로 함수 2개)가 v0.0.41(`dec18cb`)로 머지됐다. `third_party/repsp`를 그 커밋으로 옮겼다.
+* Win64 Debug / Release: 이 저장소 코드 경고 0, CTest **40/40**(각각).
+* 측정(세부: `boot.md` §1·§2):
+  * 헤드리스 600 vblank: 표시 358, 자동 저장 1회.
+  * 헤드리스 1800 vblank: 표시 1,563, 인트로 동영상까지.
+  * 헤드리스 3600 vblank: 정지 없음, 표시 3,285, 타이틀 화면 단계(`BGA/001.PMF` + BGM `001.AT3`, `sceAtracDecodeData` 562회).
+  * 창 모드 소프트웨어 렌더러 3600 vblank: 표시 3,479.
+  * 창 모드 OpenGL: 첫 동영상 직후 멈춤이 그대로다.
+* `import_coverage.py`: 205개 중 133개 구현(64.9%), 72개 미구현.
+* 후속(`boot.md` §7): OpenGL 렌더러 문제(repsp), 입력 스크립트로 타이틀 화면 다음 측정(이 저장소).
+
 ---
 
 # Work Log: boot-path progress (issue #3)
@@ -103,3 +116,16 @@ The boot-path HLE was done in repsp. Measurements used a separate build director
 2. repsp: the OpenGL renderer's access past the end of VRAM, and the host hang when a stop unwinds while holding the GL lock.
 3. repsp: the "ad-hoc unavailable" HLE, once the loop reaches it.
 4. This repository: re-measure `jal 0x01888204`, the remaining 9.5% of `.text`, and `sce_lbn`.
+
+## 7. Re-pin to v0.0.41 (design §5)
+
+* repsp #88 (shared dialog type) and #89 (ATRAC3plus GUID, two BGM-path functions) were merged as v0.0.41 (`dec18cb`), and `third_party/repsp` now points at that commit.
+* Win64 Debug / Release: zero warnings in this repository's code; CTest **40/40** each.
+* Measurements (details in `boot.md` §1 and §2):
+  * headless, 600 vblanks: 358 frames, one autosave;
+  * headless, 1,800 vblanks: 1,563 frames, through the intro videos;
+  * headless, 3,600 vblanks: no stop, 3,285 frames, title-screen stage (`BGA/001.PMF` plus BGM `001.AT3`, `sceAtracDecodeData` 562 times);
+  * windowed with the software renderer, 3,600 vblanks: 3,479 frames;
+  * windowed with OpenGL: still hangs right after the first video.
+* `import_coverage.py`: 133 of 205 implemented (64.9%), 72 missing.
+* Follow-ups (`boot.md` §7): the OpenGL renderer problem (repsp); measuring past the title screen with an input script (this repository).

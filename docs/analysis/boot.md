@@ -2,7 +2,7 @@
 
 이 문서는 부팅이 어디까지 가는지와 그 기준 상태를 기록한다. 최신 측정은 issue #3이다.
 
-* 빌드: Release, repsp v0.0.40(`1f4b1b7`), psprecomp `14749c1` + `patches/psprecomp/`. 코덱 플러그인 없음(영상은 검은 프레임, 음성은 무음).
+* 빌드: Release, repsp v0.0.41(`dec18cb`), psprecomp `14749c1` + `patches/psprecomp/`. 코덱 플러그인 없음(영상은 검은 프레임, 음성은 무음).
 * 디스크: `roms/`의 ISO를 추출하지 않고 `disc0:`/`umd0:`에 마운트했다.
 * 로그·세이브·크래시 출력은 저장소 밖에 두고 커밋하지 않았다.
 
@@ -16,24 +16,27 @@ flowchart TD
     D --> E["첫 동영상<br/>BGA/ENSIDE.PMF, 약 5초"]
     E --> F["CMovie::Uninitialize<br/>플레이어 스레드 정리"]
     F --> G["세이브 생성 확인 대화상자<br/>(자동 응답 yes)"]
-    G --> H["AUTOSAVE 반복<br/>(멈춤 지점)"]
+    G --> H["AUTOSAVE 1회, SIZES"]
+    H --> I["인트로 동영상<br/>STUDIO9.PMF, FREEVOLT.PMF"]
+    I --> J["타이틀 화면 단계<br/>BGA/001.PMF + BGM (001.AT3)<br/>(입력 대기로 추정)"]
 ```
 
 | 실행 | 결과 |
 |---|---|
-| `rezerop roms --headless --max-vblanks 600` | 분류 **(e) VBlank 한도**, 종료 코드 0, 표시 317. 동영상 재생과 정리, 세이브 확인 대화상자까지 |
-| `rezerop roms --headless --max-vblanks 1800` | (e), 종료 코드 0, 표시 1,074. 대화상자 뒤 `sceUtilitySavedataInitStart(AUTOSAVE)`가 반복된다(189회 시작, 매번 결과 0, 819,208바이트 기록) |
-| `rezerop roms --renderer sw --max-vblanks 1800`(창 모드) | 헤드리스와 같다. (e), 표시 1,052, AUTOSAVE 183회 |
-| `rezerop roms --max-vblanks 3000`(창 모드, OpenGL) | **멈춤**: 동영상 시작 직후 게스트가 정지하고 호스트가 응답하지 않는다(§3) |
+| `rezerop roms --headless --max-vblanks 600` | 분류 **(e) VBlank 한도**, 종료 코드 0, 표시 358. 첫 동영상, 정리, 세이브 생성 대화상자, 자동 저장 1회 |
+| `rezerop roms --headless --max-vblanks 1800` | (e), 표시 1,563. 인트로 동영상 `STUDIO9`, `FREEVOLT`까지 |
+| `rezerop roms --headless --max-vblanks 3600` | (e), 표시 3,285. 타이틀 화면 단계: 배경 동영상 `BGA/001.PMF`, BGM `USRDIR/AUDIO/001.AT3`(`sceAtracDecodeData` 562회, 무음 디코더) |
+| `rezerop roms --renderer sw --max-vblanks 3600`(창 모드) | 헤드리스와 같다. (e), 표시 3,479 |
+| `rezerop roms --max-vblanks 3000`(창 모드, OpenGL) | **멈춤**: 첫 동영상 직후 게스트가 정지하고 호스트가 응답하지 않는다(§3, v0.0.41에서도 그대로) |
 
 * 같은 vblank 수에서 표시 프레임과 반복 횟수가 실행마다 조금씩 다르다. 플레이어의 재생 시계가 호스트 시간을 따르기 때문이다.
-* 게임이 출력하는 문자열(`guest stdout`): `Initial Loading Time`, `result = 0x80110307`(세이브 없음), `status:0x4`, `CMovie::Uninitialize()`, `thread_status = 0`, 대화상자 문구, 저장마다 `Size:758140`.
+* 게임이 출력하는 문자열(`guest stdout`): `Initial Loading Time`, `result = 0x80110307`(세이브 없음), `status:0x4`, `CMovie::Uninitialize()`, `thread_status = 0`, 대화상자 문구, `Size:758140`(저장), `result = 0x00000000`(저장 뒤 확인).
+* 타이틀 화면 단계는 입력 없이 매 vblank에 가깝게 갱신되며 돈다. 입력을 기다리는 상태로 **추정**한다(화면은 확인하지 않았다).
 
-## 2. 세이브 데이터 반복 (**확인됨** / 원인 **미확정**)
+## 2. 해결된 정지 지점 (repsp v0.0.41)
 
-* 1800 vblank 실행에서 `sceUtilitySavedataInitStart`는 756회 불렸고, 그중 192회가 실제로 시작됐다(SIZES 1, LOAD 1, AUTOLOAD 1, AUTOSAVE 189). 나머지 564회는 시작 로그가 없으며, 앞의 작업이 진행 중일 때의 호출로 **추정**한다.
-* `SavedataGetStatus` 772회, `SavedataUpdate` 191회, `SavedataShutdownStart` 191회, 기록 154,830,312바이트.
-* 게임은 저장이 끝났다고 판단하지 못하고 다시 저장하는 것으로 보인다. repsp `sceUtility` 세이브 상태 머신(상태 전이, 결과 구조체 필드)의 문제로 **추정**한다. 후속 repsp issue로 넘긴다.
+* **자동 저장 반복**([reexec/repsp#88](https://github.com/reexec/repsp/issues/88)): 게임의 장면 갱신 함수는 매 프레임 `sceUtilityMsgDialogGetStatus`를 부르고, `0`이면 마지막 대화상자 결과(yes)를 다시 처리해 저장을 요청한다(`0`~`4` 밖이면 건너뜀). repsp가 세이브 유틸리티가 끝난 뒤에도 `0`을 돌려줘서 저장이 반복됐다(1800 vblank에 189회). 유틸리티 대화상자 종류를 공유하게 바꿔 1회가 됐다.
+* **BGM 시작 실패**([reexec/repsp#89](https://github.com/reexec/repsp/issues/89)): `001.AT3`(ATRAC3plus, `WAVE_FORMAT_EXTENSIBLE`)를 `sceAtracSetDataAndGetID`에 넘기면 `0x80630006`(알 수 없는 형식)을 받았다. repsp의 ATRAC3plus GUID 상수가 실제 파일의 바이트(`BF AA 23 E9 58 CB 71 44 …`)와 달랐다. 고친 뒤 이어서 닿은 `sceAtracGetSecondBufferInfo`, `sceAtracGetNextDecodePosition`도 구현됐다.
 
 ## 3. OpenGL 렌더러에서의 멈춤 (**확인됨** / 원인 **추정**)
 
@@ -45,12 +48,12 @@ flowchart TD
 
 * `scePsmfPlayer` HLE가 `disc0:/PSP_GAME/USRDIR/BGA/ENSIDE.PMF`를 ISO 이미지 마운트에서 2048바이트 pack 단위로 읽어 재생했다.
 * `sceKernelLoadModule`이 `USRDIR/MODULE/*.PRX` 3개를 ISO에서 찾았다.
-* 게스트 `sceIoOpen` 3회, `sceIoRead` 91회, `sceIoLseek` 82회, `sceIoWrite` 766회(1800 vblank; 경로는 INFO 로그에 없다). `sce_lbn` 원시 섹터 접근은 아직 보지 못했다(**미확정**).
+* 게스트 `sceIo*`로 세이브 확인과 BGM 파일(`USRDIR/AUDIO/001.AT3`, 578,184바이트를 한 번에 읽음)을 ISO에서 읽었다. `sce_lbn` 원시 섹터 접근은 아직 보지 못했다(**미확정**).
 * 디스크의 `.PMF`는 337개다(`BGA/` 336개, `CREDIT.PMF`). 합계 1,412,313,088바이트, 가장 큰 파일 27,375,616바이트.
 
 ## 5. 정적 import 커버리지 (**확인됨**)
 
-`python tools/import_coverage.py roms`(ISO에서 `BOOT.BIN`을 읽음), repsp v0.0.40(등록 NID 214개, 알려진 공개 이름 330개):
+`python tools/import_coverage.py roms`(ISO에서 `BOOT.BIN`을 읽음), repsp v0.0.41(등록 NID 216개, 알려진 공개 이름 330개):
 
 | 라이브러리 | 전체 | 구현 | 미구현 |
 |---|---:|---:|---:|
@@ -58,7 +61,7 @@ flowchart TD
 | `IoFileMgrForUser` | 18 | 9 | 9 |
 | `sceNetAdhocctl` | 16 | 0 | 16 |
 | `sceUtility` | 16 | 10 | 6 |
-| `sceAtrac3plus` | 14 | 10 | 4 |
+| `sceAtrac3plus` | 14 | 12 | 2 |
 | `scePsmfPlayer` | 12 | 12 | 0 |
 | `sceNetAdhocMatching` | 10 | 0 | 10 |
 | `sceGe_user` | 10 | 8 | 2 |
@@ -75,16 +78,16 @@ flowchart TD
 | `scePower`, `sceSuspendForUser` | 각 2 | 1, 0 | 1, 2 |
 | `sceImpose`, `sceHprm` | 각 1 | 각 1 | 0 |
 | `sceWlanDrv` | 1 | 0 | 1 |
-| **합계(26개 라이브러리)** | **205** | **131 (63.9%)** | **74 (36.1%)** |
+| **합계(26개 라이브러리)** | **205** | **133 (64.9%)** | **72 (35.1%)** |
 
-미구현 74개:
+미구현 72개:
 
 * **커널**:
   * `ThreadManForUser` 7: `sceKernelCreateMbx`, `DeleteMbx`, `SendMbx`, `PollMbx`, `sceKernelPollSema`, `sceKernelWaitSemaCB`, `sceKernelDeleteCallback`
   * `IoFileMgrForUser` 9: `sceIoMkdir`, `sceIoRename`, `sceIoDopen`, `sceIoDread`, `sceIoDclose`, `sceIoRemove`, `sceIoChdir`, `sceIoChstat`, `sceIoRmdir`
   * `sceSuspendForUser` 2(`sceKernelPowerLock`/`Unlock`), `sceKernelPrintf`, `ModuleMgrForUser` `0x8F2DF740`(이름 미확인)
 * **UMD·전원**: `sceUmdGetErrorStat`, `scePowerUnregisterCallback`
-* **그래픽·소리**: `sceGeBreak`, `sceGeContinue`, `sceAudio` 3(`OutputPanned`, `ChangeChannelConfig`, `ChangeChannelVolume`), `sceAtrac3plus` 4(`GetBufferInfoForResetting`, `SetSecondBuffer`, `GetSecondBufferInfo`, `GetNextDecodePosition`)
+* **그래픽·소리**: `sceGeBreak`, `sceGeContinue`, `sceAudio` 3(`OutputPanned`, `ChangeChannelConfig`, `ChangeChannelVolume`), `sceAtrac3plus` 2(`GetBufferInfoForResetting`, `SetSecondBuffer`)
 * **유틸리티**: `sceUtilityGetSystemParamString`, `sceUtilityMsgDialogAbort`, `sceUtilityNetconf*` 4
 * **무선·애드혹**: `sceNet` 4, `sceNetAdhoc` 6, `sceNetAdhocctl` 16, `sceNetAdhocMatching` 10, `sceWlanDrv` 1
 
@@ -94,17 +97,19 @@ flowchart TD
 |---|---|---|---:|
 | issue #1 | v0.0.38 | HLE 8회 뒤 (a) `sceImpose` `0x24FD7BCF` | 0 |
 | repsp #84 | v0.0.39 | 첫 프레임 뒤 `PSMF.PRX` 로드 거부(`0x80020148`) 재시도 반복 | 1 |
-| repsp #86 / issue #3 | v0.0.40 | 동영상·세이브 확인 대화상자 통과 뒤 AUTOSAVE 반복 | 317 (600 vblank) |
+| repsp #86 | v0.0.40 | 동영상·세이브 확인 대화상자 통과 뒤 AUTOSAVE 반복 | 317 (600 vblank) |
+| repsp #88·#89 / issue #3 | v0.0.41 | 정지 없음: 타이틀 화면 단계(배경 동영상 + BGM) | 3,285 (3600 vblank) |
 
 * issue #1 측정의 세부: 게스트는 SDK 버전 `0x03050010`(3.50)을 알리고, 우선순위 `0x20`·스택 256 KiB의 `user_main`을 만들어 시작한 뒤, 사용자 파티션에서 5.5 MiB(`0x580000`, 유형 3)를 할당했다. 모듈 정보의 `$gp`는 `0x0`이고, 지금까지의 실행은 `$gp`가 0인 상태에서 정상 동작했다(게임이 `$gp`를 쓰지 않는지는 **미확정**).
 * repsp #86 작업 로그는 디스크의 `.PMF`를 1,803개(5.8 GB)라고 적었다. 이는 디렉터리를 두 번 순회해 중복으로 센 값이고, 맞는 값은 §4의 337개다(repsp 다음 작업에서 정정).
 
 ## 7. 후속 제안
 
-1. **repsp issue**: 세이브 데이터 AUTOSAVE 반복(§2). 지금 진행을 막는 첫 지점이다.
-2. **repsp issue**: OpenGL 렌더러의 VRAM 끝 너머 접근(§3)과, 정지가 GL 락을 쥔 채 풀려 호스트가 멈추는 문제. 창 모드 기본 렌더러에서 재현되므로 우선순위가 높다.
+1. **repsp issue**: OpenGL 렌더러의 VRAM 끝 너머 접근(§3)과, 정지가 GL 락을 쥔 채 풀려 호스트가 멈추는 문제. 창 모드 기본 렌더러에서 재현되므로 우선순위가 높다.
+2. **이 저장소**: 입력 스크립트(`--input-script`)로 타이틀 화면 다음 단계(메뉴, 곡 선택, 플레이)를 측정한다.
 3. **repsp issue**: 애드혹 "사용 불가" 최소 HLE(`sceNet*` 36개, `sceWlanDrv`)는 반복이 그 함수들에 닿을 때.
-4. **이 저장소**: `lift_audit.py` 불일치 `jal 0x01888204`(`0x0889AC50`), `.text`의 나머지 9.5%, `sce_lbn` 사용을 부팅이 더 진행된 뒤 다시 측정한다.
+4. **repsp**: 이미 삭제된 플레이어에 대한 `scePsmfPlayerGetCurrentStatus` 경고가 동영상 사이에 수백 번 찍힌다(동작에는 문제 없음). 로그 양을 줄인다.
+5. **이 저장소**: `lift_audit.py` 불일치 `jal 0x01888204`(`0x0889AC50`), `.text`의 나머지 9.5%, `sce_lbn` 사용을 부팅이 더 진행된 뒤 다시 측정한다.
 
 ---
 
@@ -112,31 +117,34 @@ flowchart TD
 
 This document records how far the boot gets, and the setup it was measured with. The latest measurement is issue #3's.
 
-* Build: Release, repsp v0.0.40 (`1f4b1b7`), psprecomp `14749c1` with `patches/psprecomp/`. No codec plugin: video frames are black and audio is silent.
+* Build: Release, repsp v0.0.41 (`dec18cb`), psprecomp `14749c1` with `patches/psprecomp/`. No codec plugin: video frames are black and audio is silent.
 * Disc: the ISO in `roms/`, mounted as `disc0:`/`umd0:` without extraction.
 * Logs, saves and crash output were kept outside the repository and not committed.
 
 ## 1. Boot progress (**confirmed**)
 
-See the flowchart above: module start, language and UMD set-up, disc modules, save-data check, first video, movie teardown, save-creation dialog, then the repeating autosave.
+See the flowchart above: module start, language and UMD set-up, disc modules, save-data check, first video, movie teardown, save-creation dialog, one autosave, intro videos, then the title-screen stage.
 
-* `rezerop roms --headless --max-vblanks 600`: class **(e) VBlank limit**, exit code 0, 317 frames. Gets through video playback and teardown to the save confirmation dialog.
-* `--headless --max-vblanks 1800`: (e), exit code 0, 1,074 frames. After the dialog, `sceUtilitySavedataInitStart(AUTOSAVE)` repeats: 189 starts, each returning 0 and writing 819,208 bytes.
-* Windowed with `--renderer sw --max-vblanks 1800`: as headless. (e), 1,052 frames, 183 autosaves.
-* Windowed with OpenGL, `--max-vblanks 3000`: **hangs**. The guest stops right after the video starts, and the host stops responding (§3).
+* Headless, 600 vblanks: class **(e) VBlank limit**, exit code 0, 358 frames. Gets through the first video, its teardown, the save-creation dialog and one autosave.
+* Headless, 1,800 vblanks: (e), 1,563 frames; through the intro videos `STUDIO9` and `FREEVOLT`.
+* Headless, 3,600 vblanks: (e), 3,285 frames. Reaches the title-screen stage:
+  * background video `BGA/001.PMF`;
+  * BGM from `USRDIR/AUDIO/001.AT3`, with `sceAtracDecodeData` called 562 times through the silent decoder.
+* Windowed with `--renderer sw`, 3,600 vblanks: as headless; (e), 3,479 frames.
+* Windowed with OpenGL, `--max-vblanks 3000`: **hangs** right after the first video (§3); unchanged in v0.0.41.
 * Frame and repeat counts differ slightly between runs at the same vblank count, because the player's playback clock follows host time.
-* Strings the game prints (`guest stdout`):
-  * `Initial Loading Time`;
-  * `result = 0x80110307` (no save);
-  * `status:0x4`, `CMovie::Uninitialize()`, `thread_status = 0`;
-  * the dialog text;
-  * `Size:758140` on every save.
+* The title-screen stage runs without input, updating close to every vblank. It is **inferred** to be waiting for input; the screen itself was not checked.
 
-## 2. Repeating save (**confirmed**; cause **unresolved**)
+## 2. Stops resolved (repsp v0.0.41)
 
-* In the 1,800-vblank run `sceUtilitySavedataInitStart` was called 756 times, and 192 of those calls actually started (SIZES 1, LOAD 1, AUTOLOAD 1, AUTOSAVE 189). The other 564 have no start log; they are **inferred** to be calls made while the previous operation was still running.
-* Other counts: `SavedataGetStatus` 772, `SavedataUpdate` 191, `SavedataShutdownStart` 191; 154,830,312 bytes written.
-* The game appears not to recognise that a save finished, so it saves again. **Inferred** to be a problem in repsp's `sceUtility` save state machine (status transitions, result-struct fields). This goes to a repsp issue.
+* **Repeating autosave** ([reexec/repsp#88](https://github.com/reexec/repsp/issues/88)):
+  * The game's scene-update function calls `sceUtilityMsgDialogGetStatus` every frame. On `0` it re-handles the last dialog result (yes) and requests a save; outside `0`..`4` it skips that handling.
+  * repsp kept returning `0` after the savedata utility finished, so the save repeated: 189 times in 1,800 vblanks.
+  * With the utility dialog type now shared, it saves once.
+* **BGM start failure** ([reexec/repsp#89](https://github.com/reexec/repsp/issues/89)):
+  * `sceAtracSetDataAndGetID` on `001.AT3` (ATRAC3plus, `WAVE_FORMAT_EXTENSIBLE`) returned `0x80630006` (unknown format).
+  * repsp's ATRAC3plus GUID constant did not match the bytes in real files (`BF AA 23 E9 58 CB 71 44 ...`).
+  * After the fix, the next functions reached, `sceAtracGetSecondBufferInfo` and `sceAtracGetNextDecodePosition`, were implemented as well.
 
 ## 3. Hang with the OpenGL renderer (**confirmed**; cause **inferred**)
 
@@ -157,19 +165,19 @@ See the flowchart above: module start, language and UMD set-up, disc modules, sa
 
 * The `scePsmfPlayer` HLE read `disc0:/PSP_GAME/USRDIR/BGA/ENSIDE.PMF` from the ISO image mount in 2048-byte packs and played it.
 * `sceKernelLoadModule` found the three `USRDIR/MODULE/*.PRX` files in the ISO.
-* In the 1,800-vblank run the guest called `sceIoOpen` 3 times, `sceIoRead` 91, `sceIoLseek` 82 and `sceIoWrite` 766. The paths are not in the INFO log.
+* Guest `sceIo*` calls read the save check and the BGM file from the ISO; `USRDIR/AUDIO/001.AT3` (578,184 bytes) is read in one call.
 * Raw `sce_lbn` sector access has not been seen yet (**unresolved**).
 * The disc holds 337 `.PMF` files (336 in `BGA/`, plus `CREDIT.PMF`): 1,412,313,088 bytes in total, the largest 27,375,616 bytes.
 
 ## 5. Static import coverage (**confirmed**)
 
-`tools/import_coverage.py roms` (reading `BOOT.BIN` from the ISO) against repsp v0.0.40 (214 registered NIDs, 330 known public names):
+`tools/import_coverage.py roms` (reading `BOOT.BIN` from the ISO) against repsp v0.0.41 (216 registered NIDs, 330 known public names):
 
-* **205** imported NIDs across 26 libraries: **131 implemented (63.9%)**, **74 missing (36.1%)**. Per-library counts are in the Korean table.
+* **205** imported NIDs across 26 libraries: **133 implemented (64.9%)**, **72 missing (35.1%)**. Per-library counts are in the Korean table.
 * Missing, by group:
   * Kernel: message boxes 4, `PollSema`, `WaitSemaCB`, `DeleteCallback`; 9 `IoFileMgrForUser` directory and file-management functions; `sceKernelPowerLock`/`Unlock`; `sceKernelPrintf`; `ModuleMgrForUser` `0x8F2DF740` (unnamed).
   * UMD and power: `sceUmdGetErrorStat`, `scePowerUnregisterCallback`.
-  * Graphics and sound: `sceGeBreak`/`Continue`; `sceAudio` 3; `sceAtrac3plus` 4.
+  * Graphics and sound: `sceGeBreak`/`Continue`; `sceAudio` 3; `sceAtrac3plus` 2.
   * Utility: `GetSystemParamString`, `MsgDialogAbort`, netconf 4.
   * Wireless/ad-hoc: `sceNet*` 36 and `sceWlanDrv` 1.
 
@@ -179,7 +187,8 @@ See the flowchart above: module start, language and UMD set-up, disc modules, sa
 |---|---|---|---:|
 | issue #1 | v0.0.38 | (a) `sceImpose` `0x24FD7BCF` after 8 HLE calls | 0 |
 | repsp #84 | v0.0.39 | after a first frame, `PSMF.PRX` load refused (`0x80020148`), retry loop | 1 |
-| repsp #86 / issue #3 | v0.0.40 | past the video and save dialog, then repeated AUTOSAVE | 317 (600 vblanks) |
+| repsp #86 | v0.0.40 | past the video and save dialog, then repeated AUTOSAVE | 317 (600 vblanks) |
+| repsp #88, #89 / issue #3 | v0.0.41 | no stop: title-screen stage (background video plus BGM) | 3,285 (3,600 vblanks) |
 
 * Issue #1 details:
   * The guest declared SDK version `0x03050010` (3.50) and created and started `user_main` (priority `0x20`, 256 KiB stack).
@@ -189,7 +198,8 @@ See the flowchart above: module start, language and UMD set-up, disc modules, sa
 
 ## 7. Proposed follow-ups
 
-1. **repsp issue**: the repeating AUTOSAVE (§2), the first blocker now.
-2. **repsp issue**: the OpenGL renderer's access past the end of VRAM (§3), and the host hang when a stop unwinds while holding the GL lock. High priority, since it reproduces with the default windowed renderer.
+1. **repsp issue**: the OpenGL renderer's access past the end of VRAM (§3), and the host hang when a stop unwinds while holding the GL lock. High priority, since it reproduces with the default windowed renderer.
+2. **This repository**: measure past the title screen (menus, song select, play) with an input script (`--input-script`).
 3. **repsp issue**: the "ad-hoc unavailable" minimal HLE (`sceNet*` 36, `sceWlanDrv`), once the loop reaches those functions.
-4. **This repository**, once boot progresses further: re-measure the `lift_audit.py` mismatch `jal 0x01888204` (`0x0889AC50`), the remaining 9.5% of `.text`, and `sce_lbn` use.
+4. **repsp**: hundreds of `scePsmfPlayerGetCurrentStatus` warnings for an already-deleted player between videos. Harmless, but the log volume should be reduced.
+5. **This repository**, once boot progresses further: re-measure the `lift_audit.py` mismatch `jal 0x01888204` (`0x0889AC50`), the remaining 9.5% of `.text`, and `sce_lbn` use.
