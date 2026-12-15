@@ -6,7 +6,7 @@
 |---|---|
 | [disc-image.md](disc-image.md) | ULKS-46146 원본 UMD의 신원(redump #4015와 일치), `PARAM.SFO`, 파일 구성 |
 | [executable.md](executable.md) | 원본 실행 파일(`BOOT.BIN`, PRX `PZero`) 구조, 세그먼트, lift 커버리지(90.5%), import 라이브러리 및 `lift_audit.py` 결과 |
-| [boot.md](boot.md) | 부팅 진행 측정(타이틀 화면 단계까지, OpenGL 렌더러 멈춤), ISO 파일 읽기, 정적 import 커버리지(133/205), 진행 이력 |
+| [boot.md](boot.md) | 부팅 진행 측정(타이틀 화면 단계까지, OpenGL 렌더러 멈춤과 해결), ISO 파일 읽기, 정적 import 커버리지(133/205), 진행 이력 |
 
 ---
 
@@ -18,4 +18,4 @@ Findings from the original disc and executable, by topic, marked **confirmed**, 
 |---|---|
 | [disc-image.md](disc-image.md) | Identity (matches redump #4015), `PARAM.SFO` and file layout of the original ULKS-46146 UMD |
 | [executable.md](executable.md) | Structure of `BOOT.BIN` (PRX `PZero`), segments, lift coverage (90.5%), imported libraries, and the `lift_audit.py` summary |
-| [boot.md](boot.md) | Boot progress (up to the title-screen stage; OpenGL renderer hang), ISO file reads, static import coverage (133/205), history |
+| [boot.md](boot.md) | Boot progress (up to the title-screen stage; OpenGL renderer hang and its fix), ISO file reads, static import coverage (133/205), history |
